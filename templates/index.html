@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Lab – Intelligent Prediction & Analysis System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --bg-card: #111827;
+      --bg-panel: #0F172A;
+      --border: #1E293B;
+      --accent: #38BDF8;
+      --accent-2: #818CF8;
+      --green: #34D399;
+      --pink: #F472B6;
+      --amber: #FBBF24;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-body: #CBD5E1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: linear-gradient(180deg, #0B1120 0%, #0F172A 100%);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand h2 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text); }
+    .brand p { margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--text-muted); }
+    .nav-list { display: flex; flex-direction: column; gap: 0.25rem; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-body);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(56, 189, 248, 0.08); color: var(--text); }
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .divider { border-top: 1px solid var(--border); margin: 0.25rem 0; }
+    .side-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-size: 0.82rem;
+    }
+    .side-box label { display: block; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem; font-weight: 600; }
+    .ds-meta { margin-top: 0.6rem; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
+    .ds-meta strong { color: var(--text-body); }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 1.5rem 2rem 3rem;
+      max-width: 1380px;
+      overflow-x: hidden;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(129, 140, 248, 0.08) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 1.35rem 1.65rem;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 { margin: 0 0 0.35rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: var(--text-muted); font-size: 0.94rem; line-height: 1.5; }
+
+    /* Grids & Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .metric-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .metric-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; margin-bottom: 0.3rem; }
+    .metric-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .metric-sub { font-size: 0.78rem; color: var(--accent); margin-top: 0.2rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 340px 1fr; gap: 1.25rem; align-items: start; }
+    .grid-equal-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .concept-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 0.9rem;
+    }
+    .concept-card h4 { margin: 0 0 0.45rem; font-size: 1rem; color: var(--text); }
+    .concept-card p, .concept-card li { color: var(--text-body); font-size: 0.9rem; line-height: 1.55; }
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Controls */
+    .form-group { margin-bottom: 0.85rem; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.3rem; font-weight: 500; }
+    select, input[type="number"], input[type="text"], input[type="file"] {
+      width: 100%;
+      background: #0B1120;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+    select[multiple] { min-height: 130px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .check-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-body); margin-bottom: 0.65rem; cursor: pointer; }
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #0284C7, #38BDF8);
+      color: #082F49;
+      border: none;
+      border-radius: 9px;
+      padding: 0.65rem 1rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-secondary {
+      background: #1E293B;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+
+    /* Tabs & Collapsibles */
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.55rem; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.14); color: var(--accent); border-color: rgba(56, 189, 248, 0.3); }
+
+    details.theory {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    details.theory summary { cursor: pointer; font-weight: 600; color: var(--accent); font-size: 0.92rem; }
+    .formula-box {
+      background: #0B1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      margin: 0.65rem 0;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); margin-top: 0.5rem; max-height: 410px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #0F172A; color: var(--text-muted); font-weight: 600; position: sticky; top: 0; }
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+    .alert-err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #FCA5A5; padding: 0.75rem 1rem; border-radius: 9px; margin-bottom: 0.9rem; font-size: 0.88rem; }
+    .alert-ok { background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.45); color: #6EE7B7; padding: 0.75rem 1rem; border-radius: 9px; margin-bottom: 0.9rem; font-size: 0.88rem; }
+    .alert-info { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #BAE6FD; padding: 0.75rem 1rem; border-radius: 9px; margin-bottom: 0.9rem; font-size: 0.88rem; }
+
+    .chart-box { width: 100%; min-height: 400px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 0.4rem; margin-bottom: 1rem; }
+    .section-title { font-size: 1.05rem; font-weight: 600; color: #E2E8F0; margin: 1rem 0 0.65rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>🧠 ML Lab</h2>
+      <p>Intelligent Prediction &amp; Analysis System</p>
+    </div>
+    <div class="divider"></div>
+    <nav class="nav-list" id="navList"></nav>
+    <div class="divider"></div>
+    <div class="side-box">
+      <label>Active Dataset</label>
+      <div style="display:flex; gap:0.4rem; margin-bottom:0.6rem;">
+        <button class="btn-secondary active" id="srcBuiltinBtn" onclick="setSourceMode('builtin')" style="flex:1;">Built-in</button>
+        <button class="btn-secondary" id="srcCsvBtn" onclick="setSourceMode('csv')" style="flex:1;">Upload CSV</button>
+      </div>
+      <div id="builtinPicker">
+        <select id="datasetSelect" onchange="onSelectBuiltin()"></select>
+      </div>
+      <div id="csvPicker" style="display:none;">
+        <input type="file" id="csvFileInput" accept=".csv" onchange="onUploadCsv(event)" />
+      </div>
+      <label class="check-row" id="usePrepWrap" style="display:none; margin-top:0.6rem; text-transform:none; letter-spacing:0;">
+        <input type="checkbox" id="usePrepCheckbox" onchange="refreshActiveDataset()" />
+        <span>Use Preprocessed Dataset</span>
+      </label>
+      <div class="ds-meta" id="dsMeta">Loading dataset...</div>
+    </div>
+  </aside>
+
+  <main class="main" id="mainContent">
+    <div class="alert-info">Initializing ML Lab engine...</div>
+  </main>
+
+  <script>
+    const PAGES = [
+      "Home / Overview",
+      "Dataset Explorer",
+      "Data Preprocessing",
+      "Supervised Learning",
+      "Regression Analysis",
+      "Logistic Regression",
+      "Unsupervised Learning",
+      "PCA Visualization",
+      "Model Evaluation",
+      "ML Concepts",
+      "About the Project"
+    ];
+
+    const COLORS = ["#38BDF8", "#818CF8", "#34D399", "#F472B6", "#FBBF24", "#A78BFA"];
+
+    const state = {
+      page: "Home / Overview",
+      sourceMode: "builtin",
+      datasetName: "Iris (Classification)",
+      uploadedCsvText: null,
+      uploadedFileName: null,
+      preprocessedCsvText: null,
+      preprocessedFor: null,
+      usePreprocessed: false,
+      bootstrap: null,
+      inspect: null,
+      explorerTab: "preview",
+      prepResult: null,
+      supResult: null,
+      regResult: null,
+      logResult: null,
+      clustResult: null,
+      pcaResult: null,
+      evalResult: null,
+      evalTask: "Classification"
+    };
+
+    function activePayload() {
+      const baseKey = state.sourceMode === "csv" ? (state.uploadedFileName || "csv") : state.datasetName;
+      if (state.usePreprocessed && state.preprocessedCsvText && state.preprocessedFor === baseKey) {
+        return { dataset_name: state.datasetName, csv_text: state.preprocessedCsvText };
+      }
+      if (state.sourceMode === "csv" && state.uploadedCsvText) {
+        return { dataset_name: state.uploadedFileName || "custom.csv", csv_text: state.uploadedCsvText };
+      }
+      return { dataset_name: state.datasetName, csv_text: null };
+    }
+
+    function activeDatasetLabel() {
+      const base = state.sourceMode === "csv" && state.uploadedFileName ? state.uploadedFileName : state.datasetName;
+      return state.usePreprocessed && state.preprocessedCsvText ? `${base} [Preprocessed]` : base;
+    }
+
+    async function apiPost(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Request failed");
+      return data;
+    }
+
+    function darkLayout(title, extra = {}) {
+      return Object.assign({
+        title: { text: title, font: { size: 15, color: "#F8FAFC" } },
+        paper_bgcolor: "#111827",
+        plot_bgcolor: "#0B1120",
+        font: { color: "#CBD5E1", family: "Inter, sans-serif" },
+        margin: { l: 50, r: 25, t: 50, b: 45 },
+        xaxis: { gridcolor: "#1E293B", zerolinecolor: "#334155" },
+        yaxis: { gridcolor: "#1E293B", zerolinecolor: "#334155" },
+        legend: { bgcolor: "rgba(15, 23, 42, 0.8)", bordercolor: "#1E293B", borderwidth: 1 }
+      }, extra);
+    }
+
+    function renderLatexIn(el) {
+      if (!window.katex) return;
+      el.querySelectorAll("[data-latex]").forEach(node => {
+        try {
+          window.katex.render(node.getAttribute("data-latex"), node, { displayMode: true, throwOnError: false });
+        } catch (_) {}
+      });
+    }
+
+    function renderTable(rows, maxRows = 30) {
+      if (!rows || !rows.length) return `<div class="alert-info">No rows to display.</div>`;
+      const cols = Object.keys(rows[0]);
+      const head = cols.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+      const body = rows.slice(0, maxRows).map(r =>
+        `<tr>${cols.map(c => `<td>${escapeHtml(r[c] === null || r[c] === undefined ? "NaN" : String(r[c]))}</td>`).join("")}</tr>`
+      ).join("");
+      return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function renderMetrics(items) {
+      return `<div class="metrics-grid">${items.map(it => `
+        <div class="metric-card">
+          <div class="metric-label">${escapeHtml(it.label)}</div>
+          <div class="metric-value">${escapeHtml(it.value)}</div>
+          ${it.sub ? `<div class="metric-sub">${escapeHtml(it.sub)}</div>` : ""}
+        </div>`).join("")}</div>`;
+    }
+
+    function renderConceptBlock(name, open = false) {
+      const c = state.bootstrap?.concepts?.[name];
+      if (!c) return "";
+      return `
+        <details class="theory" ${open ? "open" : ""}>
+          <summary>📘 Learn: ${escapeHtml(name)} — Theory, Math &amp; Intuition</summary>
+          <div style="margin-top:0.75rem;">
+            <span class="badge">${escapeHtml(c.category)}</span>
+            <p style="color:#E2E8F0; font-size:0.9rem; line-height:1.55;"><strong>Simple Definition:</strong> ${escapeHtml(c.definition)}</p>
+            <div class="formula-box" data-latex="${escapeHtml(c.formula)}"></div>
+            <div class="grid-equal-2">
+              <div>
+                <p style="font-weight:600; margin-bottom:0.3rem;">How It Works</p>
+                <ul style="padding-left:1.2rem; color:#CBD5E1; font-size:0.86rem;">${c.how_it_works.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+                <p style="font-weight:600; margin-bottom:0.3rem;">Real-World Applications</p>
+                <ul style="padding-left:1.2rem; color:#CBD5E1; font-size:0.86rem;">${c.real_world.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+              </div>
+              <div>
+                <p style="font-weight:600; margin-bottom:0.3rem;">Advantages</p>
+                <ul style="padding-left:1.2rem; color:#6EE7B7; font-size:0.86rem;">${c.pros.map(s => `<li>✅ ${escapeHtml(s)}</li>`).join("")}</ul>
+                <p style="font-weight:600; margin-bottom:0.3rem;">Disadvantages</p>
+                <ul style="padding-left:1.2rem; color:#FCD34D; font-size:0.86rem;">${c.cons.map(s => `<li>⚠️ ${escapeHtml(s)}</li>`).join("")}</ul>
+              </div>
+            </div>
+            <div class="alert-info" style="margin-top:0.65rem; margin-bottom:0;">
+              <strong>When to Use:</strong> ${escapeHtml(c.when_to_use)}<br/>
+              <strong>Example:</strong> ${escapeHtml(c.example_note)}
+            </div>
+          </div>
+        </details>`;
+    }
+
+    function buildNav() {
+      const nav = document.getElementById("navList");
+      nav.innerHTML = PAGES.map(p =>
+        `<button class="nav-btn ${state.page === p ? "active" : ""}" onclick="navigate('${p}')">${p}</button>`
+      ).join("");
+    }
+
+    function navigate(page) {
+      state.page = page;
+      buildNav();
+      renderPage();
+    }
+
+    function setSourceMode(mode) {
+      state.sourceMode = mode;
+      document.getElementById("srcBuiltinBtn").classList.toggle("active", mode === "builtin");
+      document.getElementById("srcCsvBtn").classList.toggle("active", mode === "csv");
+      document.getElementById("builtinPicker").style.display = mode === "builtin" ? "block" : "none";
+      document.getElementById("csvPicker").style.display = mode === "csv" ? "block" : "none";
+      if (mode === "builtin") refreshActiveDataset();
+    }
+
+    function onSelectBuiltin() {
+      state.datasetName = document.getElementById("datasetSelect").value;
+      state.usePreprocessed = false;
+      document.getElementById("usePrepCheckbox").checked = false;
+      clearModuleResults();
+      refreshActiveDataset();
+    }
+
+    function onUploadCsv(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.uploadedCsvText = reader.result;
+        state.uploadedFileName = file.name;
+        state.usePreprocessed = false;
+        document.getElementById("usePrepCheckbox").checked = false;
+        clearModuleResults();
+        refreshActiveDataset();
+      };
+      reader.readAsText(file);
+    }
+
+    function clearModuleResults() {
+      state.prepResult = null;
+      state.supResult = null;
+      state.regResult = null;
+      state.logResult = null;
+      state.clustResult = null;
+      state.pcaResult = null;
+      state.evalResult = null;
+    }
+
+    async function refreshActiveDataset() {
+      state.usePreprocessed = document.getElementById("usePrepCheckbox").checked;
+      const baseKey = state.sourceMode === "csv" ? (state.uploadedFileName || "csv") : state.datasetName;
+      document.getElementById("usePrepWrap").style.display =
+        (state.preprocessedCsvText && state.preprocessedFor === baseKey) ? "flex" : "none";
+
+      try {
+        state.inspect = await apiPost("/api/dataset/inspect", activePayload());
+        const s = state.inspect.summary;
+        document.getElementById("dsMeta").innerHTML =
+          `<strong>Shape:</strong> ${s.rows} rows × ${s.cols} cols<br/>
+           <strong>Numeric:</strong> ${s.numeric_cols.length} | <strong>Categorical:</strong> ${s.categorical_cols.length}<br/>
+           <strong>Missing:</strong> ${s.missing_cells} | <strong>Duplicates:</strong> ${s.duplicate_rows}`;
+        renderPage();
+      } catch (err) {
+        document.getElementById("mainContent").innerHTML = `<div class="alert-err">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Page Renderers
+    // -------------------------------------------------------------------------
+    function renderPage() {
+      const main = document.getElementById("mainContent");
+      if (!state.inspect) return;
+
+      switch (state.page) {
+        case "Home / Overview": renderHome(main); break;
+        case "Dataset Explorer": renderExplorer(main); break;
+        case "Data Preprocessing": renderPreprocess(main); break;
+        case "Supervised Learning": renderSupervised(main); break;
+        case "Regression Analysis": renderRegression(main); break;
+        case "Logistic Regression": renderLogistic(main); break;
+        case "Unsupervised Learning": renderClustering(main); break;
+        case "PCA Visualization": renderPCA(main); break;
+        case "Model Evaluation": renderEvaluation(main); break;
+        case "ML Concepts": renderConceptsPage(main); break;
+        case "About the Project": renderAbout(main); break;
+      }
+      renderLatexIn(main);
+    }
+
+    function renderHome(main) {
+      const s = state.inspect.summary;
+      main.innerHTML = `
+        <div class="hero">
+          <h1>ML Lab – Intelligent Prediction &amp; Analysis System</h1>
+          <p>Interactive Machine Learning capstone for data exploration, leakage-free preprocessing, supervised &amp; unsupervised modeling, PCA, and task-isolated evaluation.</p>
+        </div>
+        ${renderMetrics([
+          { label: "Active Dataset", value: activeDatasetLabel().split(" (")[0], sub: `${s.memory_kb} KB` },
+          { label: "Total Records", value: s.rows.toLocaleString(), sub: `${s.duplicate_rows} duplicates` },
+          { label: "Feature Count", value: String(s.cols), sub: `${s.numeric_cols.length} num · ${s.categorical_cols.length} cat` },
+          { label: "Missing Cells", value: String(s.missing_cells), sub: "Data quality check" }
+        ])}
+        <div class="section-title">System Capabilities &amp; Capstone Modules</div>
+        <div class="grid-3">
+          <div class="concept-card"><h4>📊 Data &amp; Preprocessing</h4><p>Automatic column type detection, correlation heatmaps, missing-value imputation, duplicate removal, Label/One-Hot encoding, and Standardization/Normalization.</p></div>
+          <div class="concept-card"><h4>🎯 Supervised Learning Lab</h4><p>Train Scikit-learn Pipelines for Linear Regression, Logistic Regression (with dynamic threshold &amp; sigmoid curve), KNN, and Decision Trees.</p></div>
+          <div class="concept-card"><h4>🧩 Unsupervised &amp; Evaluation</h4><p>K-Means &amp; Hierarchical Dendrograms, Elbow &amp; Silhouette analysis, 2D/3D PCA projections, and task-isolated multi-model benchmarking.</p></div>
+        </div>
+        <div class="section-title">Quick Preview of Active Dataset</div>
+        ${renderTable(state.inspect.preview, 10)}
+      `;
+    }
+
+    function renderExplorer(main) {
+      const s = state.inspect.summary;
+      const cols = state.inspect.columns;
+      main.innerHTML = `
+        <div class="hero">
+          <h1>Dataset Explorer</h1>
+          <p>Inspect schema, summary statistics, feature distributions, and correlations for ${escapeHtml(activeDatasetLabel())}.</p>
+        </div>
+        ${renderMetrics([
+          { label: "Rows", value: String(s.rows) },
+          { label: "Columns", value: String(s.cols) },
+          { label: "Numeric", value: String(s.numeric_cols.length) },
+          { label: "Categorical", value: String(s.categorical_cols.length) },
+          { label: "Missing Cells", value: String(s.missing_cells) }
+        ])}
+        <div class="tabs">
+          ${["preview", "stats", "dist", "corr"].map(t => {
+            const labels = { preview:"Preview & Schema", stats:"Summary Statistics", dist:"Distributions", corr:"Correlation Heatmap" };
+            return `<button class="tab-btn ${state.explorerTab===t?"active":""}" onclick="state.explorerTab='${t}'; renderPage();">${labels[t]}</button>`;
+          }).join("")}
+        </div>
+        <div id="explorerBody"></div>
+      `;
+      const body = document.getElementById("explorerBody");
+      if (state.explorerTab === "preview") {
+        body.innerHTML = `
+          <div class="section-title">Data Preview</div>
+          ${renderTable(state.inspect.preview, 20)}
+          <div class="section-title">Column Schema &amp; Quality</div>
+          ${renderTable(state.inspect.schema, 50)}
+        `;
+      } else if (state.explorerTab === "stats") {
+        body.innerHTML = `
+          ${state.inspect.numeric_stats.length ? `<div class="section-title">Numeric Summary</div>${renderTable(state.inspect.numeric_stats, 50)}` : ""}
+          ${state.inspect.categorical_stats.length ? `<div class="section-title">Categorical Summary</div>${renderTable(state.inspect.categorical_stats, 50)}` : ""}
+        `;
+      } else if (state.explorerTab === "dist") {
+        body.innerHTML = `
+          <div class="panel" style="display:flex; gap:1rem; flex-wrap:wrap;">
+            <div style="flex:1; min-width:200px;"><label style="font-size:0.8rem; color:#94A3B8;">Column</label><select id="distCol" onchange="loadDistribution()">${cols.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}</select></div>
+            <div style="flex:1; min-width:200px;"><label style="font-size:0.8rem; color:#94A3B8;">Color By (optional)</label><select id="distHue" onchange="loadDistribution()"><option value="">None</option>${s.categorical_cols.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}</select></div>
+          </div>
+          <div class="chart-box" id="distChart"></div>
+        `;
+        loadDistribution();
+      } else if (state.explorerTab === "corr") {
+        if (!state.inspect.correlation) {
+          body.innerHTML = `<div class="alert-info">Need at least 2 numeric columns for a correlation heatmap.</div>`;
+        } else {
+          body.innerHTML = `<div class="chart-box" id="corrChart" style="min-height:500px;"></div>`;
+          const corr = state.inspect.correlation;
+          Plotly.newPlot("corrChart", [{
+            z: corr.z, x: corr.labels, y: corr.labels, type: "heatmap",
+            colorscale: "RdBu", zmin: -1, zmax: 1, reversescale: true,
+            texttemplate: "%{z:.2f}"
+          }], darkLayout("Feature Correlation Matrix", { height: 500 }));
+        }
+      }
+    }
+
+    async function loadDistribution() {
+      const column = document.getElementById("distCol").value;
+      const hue = document.getElementById("distHue").value || null;
+      const data = await apiPost("/api/dataset/distribution", { ...activePayload(), column, hue });
+      if (data.kind === "numeric") {
+        Plotly.newPlot("distChart", [
+          { x: data.values, type: "histogram", nbinsx: 30, marker: { color: COLORS[0] }, name: column }
+        ], darkLayout(`Distribution of ${column}`, { height: 420 }));
+      } else if (data.kind === "numeric_grouped") {
+        const traces = Object.entries(data.groups).map(([grp, vals], idx) => ({
+          x: vals, type: "histogram", opacity: 0.7, nbinsx: 25, name: grp, marker: { color: COLORS[idx % COLORS.length] }
+        }));
+        Plotly.newPlot("distChart", traces, darkLayout(`Distribution of ${column}`, { barmode: "overlay", height: 420 }));
+      } else {
+        Plotly.newPlot("distChart", [{
+          x: data.labels, y: data.counts, type: "bar", marker: { color: COLORS }
+        }], darkLayout(`Category Counts: ${column}`, { height: 420 }));
+      }
+    }
+
+    function renderPreprocess(main) {
+      const cols = state.inspect.columns;
+      const defT = state.inspect.default_target || "";
+      main.innerHTML = `
+        <div class="hero">
+          <h1>Module E: Data Preprocessing</h1>
+          <p>Handle missing values, remove duplicates, encode categoricals, scale features, and inspect before-and-after results.</p>
+        </div>
+        ${renderConceptBlock("Data Preprocessing & Feature Scaling")}
+        <div class="panel">
+          <div class="grid-3">
+            <div>
+              <label class="check-row"><input type="checkbox" id="prepDup" checked /> Remove duplicate records</label>
+              <div class="form-group"><label>Numeric Imputation</label><select id="prepNumImp"><option value="median">median</option><option value="mean">mean</option><option value="most_frequent">most_frequent</option><option value="drop_rows">drop_rows</option><option value="none">none</option></select></div>
+              <div class="form-group"><label>Categorical Imputation</label><select id="prepCatImp"><option value="most_frequent">most_frequent</option><option value="constant">constant ('Missing')</option><option value="drop_rows">drop_rows</option><option value="none">none</option></select></div>
+            </div>
+            <div>
+              <div class="form-group"><label>Categorical Encoding</label><select id="prepEnc"><option>One-Hot Encoding</option><option>Label Encoding</option><option>None</option></select></div>
+              <div class="form-group"><label>Feature Scaling / Normalization</label><select id="prepScale"><option>Standardization (Z-Score)</option><option>Min-Max Normalization [0, 1]</option><option>L2 Row Normalization</option><option>None</option></select></div>
+            </div>
+            <div>
+              <div class="form-group"><label>Preserve Target Column (untouched)</label><select id="prepTarget"><option value="">None (Transform All)</option>${cols.map(c => `<option value="${escapeHtml(c)}" ${c===defT?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select></div>
+              <button class="btn-primary" style="margin-top:1.35rem;" onclick="runPreprocess()">Apply Preprocessing &amp; Compare</button>
+            </div>
+          </div>
+        </div>
+        <div id="prepOut"></div>
+      `;
+      if (state.prepResult) paintPreprocessResult();
+    }
+
+    async function runPreprocess() {
+      const out = document.getElementById("prepOut");
+      const targetCol = document.getElementById("prepTarget").value;
+      try {
+        const res = await apiPost("/api/preprocess", {
+          ...activePayload(),
+          drop_duplicates: document.getElementById("prepDup").checked,
+          num_impute: document.getElementById("prepNumImp").value,
+          cat_impute: document.getElementById("prepCatImp").value,
+          encoding_method: document.getElementById("prepEnc").value,
+          scaling_method: document.getElementById("prepScale").value,
+          exclude_cols: targetCol ? [targetCol] : []
+        });
+        state.prepResult = res;
+        state.preprocessedCsvText = res.after_csv;
+        state.preprocessedFor = state.sourceMode === "csv" ? (state.uploadedFileName || "csv") : state.datasetName;
+        document.getElementById("usePrepWrap").style.display = "flex";
+        paintPreprocessResult();
+      } catch (err) {
+        out.innerHTML = `<div class="alert-err">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function paintPreprocessResult() {
+      const r = state.prepResult;
+      const s = r.summary;
+      const out = document.getElementById("prepOut");
+      const distKeys = Object.keys(r.dist_compare || {});
+      out.innerHTML = `
+        <div class="alert-ok">Preprocessing complete! Toggle <strong>Use Preprocessed Dataset</strong> in the sidebar to test downstream models.</div>
+        ${renderMetrics([
+          { label: "Rows (Before → After)", value: `${s.rows_before} → ${s.rows_after}`, sub: `${s.duplicates_removed} duplicates removed` },
+          { label: "Cols (Before → After)", value: `${s.cols_before} → ${s.cols_after}`, sub: `${s.encoded_columns} encoded cols` },
+          { label: "Missing (Before → After)", value: `${s.missing_before} → ${s.missing_after}`, sub: `${s.scaled_columns} scaled cols` }
+        ])}
+        <div class="grid-equal-2">
+          <div><div class="section-title">Before Preprocessing</div>${renderTable(r.before_preview, 12)}</div>
+          <div><div class="section-title">After Preprocessing</div>${renderTable(r.after_preview, 12)}</div>
+        </div>
+        ${distKeys.length ? `
+          <div class="panel" style="margin-top:1rem;">
+            <label style="font-size:0.8rem; color:#94A3B8;">Compare Feature Distribution (Before vs After)</label>
+            <select id="prepDistSelect" onchange="paintPrepDist()" style="max-width:320px; margin-top:0.35rem;">${distKeys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("")}</select>
+          </div>
+          <div class="grid-equal-2">
+            <div class="chart-box" id="prepChartB"></div>
+            <div class="chart-box" id="prepChartA"></div>
+          </div>` : ""}
+      `;
+      if (distKeys.length) paintPrepDist();
+    }
+
+    function paintPrepDist() {
+      const k = document.getElementById("prepDistSelect").value;
+      const d = state.prepResult.dist_compare[k];
+      Plotly.newPlot("prepChartB", [{ x: d.before, type: "histogram", nbinsx: 25, marker: { color: "#818CF8" } }], darkLayout(`Before: ${k}`, { height: 350 }));
+      Plotly.newPlot("prepChartA", [{ x: d.after, type: "histogram", nbinsx: 25, marker: { color: "#34D399" } }], darkLayout(`After: ${k}`, { height: 350 }));
+    }
+
+    function featureSelectHtml(id, cols, selectedCols) {
+      const selSet = new Set(selectedCols);
+      return `<select id="${id}" multiple>${cols.map(c => `<option value="${escapeHtml(c)}" ${selSet.has(c)?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select>`;
+    }
+    function getMultiSelected(id) {
+      return Array.from(document.getElementById(id).selectedOptions).map(o => o.value);
+    }
+
+    // Supervised Learning
+    function renderSupervised(main) {
+      const cols = state.inspect.columns;
+      const defT = state.inspect.default_target || cols[cols.length - 1];
+      const defFeats = cols.filter(c => c !== defT);
+      const algos = state.bootstrap?.supervised_algorithms || ["Linear Regression", "Logistic Regression", "K-Nearest Neighbors (KNN)", "Decision Tree Classification"];
+
+      main.innerHTML = `
+        <div class="hero">
+          <h1>Module A: Supervised Learning</h1>
+          <p>Train Linear Regression, Logistic Regression, KNN, or Decision Tree models inside leakage-free Scikit-learn Pipelines.</p>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="form-group"><label>Algorithm</label><select id="supAlgo" onchange="syncSupControls()">${algos.map(a => `<option>${escapeHtml(a)}</option>`).join("")}</select></div>
+            <div class="form-group"><label>Target Variable (y)</label><select id="supTarget" onchange="syncSupFeats()">${cols.map(c => `<option value="${escapeHtml(c)}" ${c===defT?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select></div>
+            <div class="form-group"><label>Input Features (X — Ctrl/Shift to multi-select)</label>${featureSelectHtml("supFeats", defFeats, defFeats)}</div>
+            <div class="form-group"><label>Test Split: <span id="supSplitVal">0.20</span></label><input type="range" id="supSplit" min="0.1" max="0.4" step="0.05" value="0.2" oninput="document.getElementById('supSplitVal').textContent=Number(this.value).toFixed(2)" /></div>
+            <label class="check-row"><input type="checkbox" id="supScale" checked /> Standardize Numeric Features</label>
+            <div class="form-group" id="supKWrap" style="display:none;"><label>KNN Neighbors (k): <span id="supKVal">5</span></label><input type="range" id="supK" min="1" max="25" value="5" oninput="document.getElementById('supKVal').textContent=this.value" /></div>
+            <div class="form-group" id="supDepthWrap" style="display:none;"><label>Decision Tree Max Depth: <span id="supDVal">5</span></label><input type="range" id="supDepth" min="1" max="20" value="5" oninput="document.getElementById('supDVal').textContent=this.value" /></div>
+            <button class="btn-primary" onclick="runSupervised()">Train Supervised Model</button>
+          </div>
+          <div>
+            <div id="supConcept"></div>
+            <div id="supOut"></div>
+          </div>
+        </div>
+      `;
+      syncSupControls();
+      if (state.supResult) paintSupervised();
+    }
+
+    function syncSupControls() {
+      const algo = document.getElementById("supAlgo").value;
+      document.getElementById("supKWrap").style.display = algo.includes("KNN") ? "block" : "none";
+      document.getElementById("supDepthWrap").style.display = algo.includes("Decision Tree") ? "block" : "none";
+      const c = document.getElementById("supConcept");
+      c.innerHTML = renderConceptBlock(algo);
+      renderLatexIn(c);
+    }
+
+    function syncSupFeats() {
+      const t = document.getElementById("supTarget").value;
+      const feats = state.inspect.columns.filter(c => c !== t);
+      document.getElementById("supFeats").innerHTML = feats.map(c => `<option value="${escapeHtml(c)}" selected>${escapeHtml(c)}</option>`).join("");
+    }
+
+    async function runSupervised(customSample = null) {
+      const out = document.getElementById("supOut");
+      const features = getMultiSelected("supFeats");
+      const target = document.getElementById("supTarget").value;
+      const algorithm = document.getElementById("supAlgo").value;
+      try {
+        const res = await apiPost("/api/supervised", {
+          ...activePayload(),
+          features, target, algorithm,
+          test_size: Number(document.getElementById("supSplit").value),
+          scale_features: document.getElementById("supScale").checked,
+          knn_k: Number(document.getElementById("supK").value),
+          max_depth: Number(document.getElementById("supDepth").value),
+          custom_sample: customSample
+        });
+        res._features = features;
+        state.supResult = res;
+        paintSupervised();
+      } catch (err) {
+        out.innerHTML = `<div class="alert-err">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function paintSupervised() {
+      const r = state.supResult;
+      const out = document.getElementById("supOut");
+      const cards = Object.entries(r.metrics).map(([k, v]) => ({ label: k, value: Number(v).toFixed(4) }));
+      const feats = r._features || [];
+      const customInputs = feats.map(f => {
+        const opt = state.inspect.col_options[f];
+        if (opt && opt.type === "numeric") {
+          return `<div><label style="font-size:0.76rem; color:#94A3B8;">${escapeHtml(f)}</label><input type="number" step="any" id="live_${escapeHtml(f)}" value="${opt.median ?? 0}" /></div>`;
+        }
+        const cls = opt?.classes || [];
+        return `<div><label style="font-size:0.76rem; color:#94A3B8;">${escapeHtml(f)}</label><select id="live_${escapeHtml(f)}">${cls.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("")}</select></div>`;
+      }).join("");
+
+      out.innerHTML = `
+        ${renderMetrics(cards)}
+        <p style="font-size:0.82rem; color:#94A3B8;">Trained on ${r.train_rows} rows · Evaluated on ${r.test_rows} unseen test rows.</p>
+        <div class="chart-box" id="supChart"></div>
+        <div class="section-title">Actual vs Predicted Values (Test Set)</div>
+        ${renderTable(r.predictions, 25)}
+        <details class="theory" style="margin-top:1rem;" ${r.custom_prediction ? "open" : ""}>
+          <summary>🔮 Try a Live Prediction on Custom Input</summary>
+          <div class="grid-3" style="margin-top:0.75rem;">${customInputs}</div>
+          <button class="btn-secondary" style="margin-top:0.75rem;" onclick="predictCustomSample()">Predict Custom Sample</button>
+          ${r.custom_prediction ? `<div class="alert-ok" style="margin-top:0.75rem;">${
+            r.custom_prediction.label !== undefined
+              ? `Predicted Class: <strong>${escapeHtml(r.custom_prediction.label)}</strong> ${r.custom_prediction.confidence !== null ? `(Confidence: ${(r.custom_prediction.confidence*100).toFixed(2)}%)` : ""}`
+              : `Predicted Output: <strong>${r.custom_prediction.value}</strong>`
+          }</div>` : ""}
+        </details>
+      `;
+
+      if (r.task === "Classification") {
+        Plotly.newPlot("supChart", [{
+          z: r.confusion_matrix, x: r.class_names, y: r.class_names, type: "heatmap",
+          colorscale: "Blues", texttemplate: "%{z}"
+        }], darkLayout(`${r.algorithm} Confusion Matrix`, {
+          height: 390, xaxis: { title: "Predicted Label" }, yaxis: { title: "True Label", autorange: "reversed" }
+        }));
+      } else {
+        const minV = Math.min(...r.y_test, ...r.y_pred);
+        const maxV = Math.max(...r.y_test, ...r.y_pred);
+        Plotly.newPlot("supChart", [
+          { x: r.y_test, y: r.y_pred, mode: "markers", name: "Test Samples", marker: { color: "#38BDF8", size: 8, opacity: 0.85 } },
+          { x: [minV, maxV], y: [minV, maxV], mode: "lines", name: "Ideal Fit (y = x)", line: { color: "#34D399", dash: "dash", width: 2 } }
+        ], darkLayout(`${r.algorithm}: Actual vs Predicted`, { height: 410, xaxis: { title: "Actual" }, yaxis: { title: "Predicted" } }));
+      }
+    }
+
+    function predictCustomSample() {
+      const feats = state.supResult._features || [];
+      const sample = {};
+      feats.forEach(f => {
+        const el = document.getElementById(`live_${f}`);
+        const opt = state.inspect.col_options[f];
+        sample[f] = opt?.type === "numeric" ? Number(el.value) : el.value;
+      });
+      runSupervised(sample);
+    }
+
+    // Regression Analysis
+    function renderRegression(main) {
+      const numCols = state.inspect.summary.numeric_cols;
+      if (numCols.length < 2) {
+        main.innerHTML = `<div class="hero"><h1>Module B: Regression Analysis</h1></div><div class="alert-err">Requires at least 2 numeric columns. Load Diabetes or upload a numeric CSV.</div>`;
+        return;
+      }
+      const defT = numCols.includes(state.inspect.default_target) ? state.inspect.default_target : numCols[numCols.length - 1];
+      const availFeats = state.inspect.columns.filter(c => c !== defT);
+      const defFeats = numCols.filter(c => c !== defT).slice(0, 1);
+
+      main.innerHTML = `
+        <div class="hero">
+          <h1>Module B: Regression Analysis</h1>
+          <p>Analyze Linear Regression with feature scaling, fitted coefficients, residual diagnostics, and MAE / MSE / RMSE / R².</p>
+        </div>
+        ${renderConceptBlock("Linear Regression")}
+        <div class="grid-2">
+          <div class="panel">
+            <div class="form-group"><label>Dependent Variable (y)</label><select id="regTarget">${numCols.map(c => `<option value="${escapeHtml(c)}" ${c===defT?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select></div>
+            <div class="form-group"><label>Independent Variable(s) (X)</label>${featureSelectHtml("regFeats", availFeats, defFeats)}</div>
+            <div class="form-group"><label>Feature Scaling</label><select id="regScale"><option>StandardScaler</option><option>MinMaxScaler</option><option>None</option></select></div>
+            <div class="form-group"><label>Test Split: <span id="regSplitVal">0.20</span></label><input type="range" id="regSplit" min="0.1" max="0.4" step="0.05" value="0.2" oninput="document.getElementById('regSplitVal').textContent=Number(this.value).toFixed(2)" /></div>
+            <button class="btn-primary" onclick="runRegression()">Fit Linear Regression</button>
+          </div>
+          <div id="regOut"></div>
+        </div>
+      `;
+      if (state.regResult) paintRegression();
+    }
+
+    async function runRegression() {
+      const out = document.getElementById("regOut");
+      try {
+        state.regResult = await apiPost("/api/regression", {
+          ...activePayload(),
+          features: getMultiSelected("regFeats"),
+          target: document.getElementById("regTarget").value,
+          scaling: document.getElementById("regScale").value,
+          test_size: Number(document.getElementById("regSplit").value)
+        });
+        paintRegression();
+      } catch (err) {
+        out.innerHTML = `<div class="alert-err">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function paintRegression() {
+      const r = state.regResult;
+      const out = document.getElementById("regOut");
+      const cards = Object.entries(r.metrics).map(([k, v]) => ({ label: k, value: Number(v).toFixed(4) }));
+      out.innerHTML = `
+        ${renderMetrics(cards)}
+        <div class="chart-box" id="regMainChart"></div>
+        <div class="chart-box" id="regResChart"></div>
+        <div class="grid-equal-2">
+          <div><div class="section-title">Coefficients (Intercept = ${r.intercept})</div>${renderTable(r.coefficients, 30)}</div>
+          <div><div class="section-title">Predictions Table</div>${renderTable(r.predictions, 25)}</div>
+        </div>
+      `;
+      if (r.is_univariate) {
+        const idx = r.x_test_1d.map((v, i) => [v, r.y_pred[i]]).sort((a, b) => a[0] - b[0]);
+        Plotly.newPlot("regMainChart", [
+          { x: r.x_test_1d, y: r.y_test, mode: "markers", name: "Actual (Test)", marker: { color: "#38BDF8", size: 8 } },
+          { x: idx.map(d => d[0]), y: idx.map(d => d[1]), mode: "lines", name: "Fitted Regression Line", line: { color: "#F472B6", width: 3 } }
+        ], darkLayout(`Linear Regression: vs ${r.x_label}`, { height: 400, xaxis: { title: r.x_label }, yaxis: { title: "Target" } }));
+      } else {
+        const minV = Math.min(...r.y_test, ...r.y_pred), maxV = Math.max(...r.y_test, ...r.y_pred);
+        Plotly.newPlot("regMainChart", [
+          { x: r.y_test, y: r.y_pred, mode: "markers", name: "Test Samples", marker: { color: "#38BDF8", size: 8 } },
+          { x: [minV, maxV], y: [minV, maxV], mode: "lines", name: "Ideal y = x", line: { color: "#34D399", dash: "dash" } }
+        ], darkLayout("Multi-Feature Regression: Actual vs Predicted", { height: 400, xaxis: { title: "Actual" }, yaxis: { title: "Predicted" } }));
+      }
+      const residuals = r.y_test.map((y, i) => y - r.y_pred[i]);
+      Plotly.newPlot("regResChart", [
+        { x: r.y_pred, y: residuals, mode: "markers", name: "Residuals", marker: { color: "#818CF8", size: 8 } }
+      ], darkLayout("Residuals vs Predicted Values", {
+        height: 360, xaxis: { title: "Predicted" }, yaxis: { title: "Residual" },
+        shapes: [{ type: "line", x0: Math.min(...r.y_pred), x1: Math.max(...r.y_pred), y0: 0, y1: 0, line: { color: "#34D399", dash: "dash" } }]
+      }));
+    }
+
+    // Logistic Regression
+    function renderLogistic(main) {
+      const catCandidates = state.inspect.schema.filter(s => s.inferred_task === "Classification").map(s => s.column);
+      if (!catCandidates.length) {
+        main.innerHTML = `<div class="hero"><h1>Module C: Logistic Regression</h1></div><div class="alert-err">No classification target found. Switch to Breast Cancer, Iris, or Customer Churn.</div>`;
+        return;
+      }
+      const defT = catCandidates.includes(state.inspect.default_target) ? state.inspect.default_target : catCandidates[0];
+      const feats = state.inspect.columns.filter(c => c !== defT);
+
+      main.innerHTML = `
+        <div class="hero">
+          <h1>Module C: Logistic Regression</h1>
+          <p>Binary classification with predicted probabilities, configurable decision threshold, confusion matrix, and Sigmoid visualization.</p>
+        </div>
+        ${renderConceptBlock("Logistic Regression")}
+        <div class="grid-2">
+          <div class="panel">
+            <div class="form-group"><label>Classification Target</label><select id="logTarget" onchange="syncLogClasses()">${catCandidates.map(c => `<option value="${escapeHtml(c)}" ${c===defT?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select></div>
+            <div class="form-group"><label>Positive Class (y = 1)</label><select id="logPosClass"></select></div>
+            <div class="form-group"><label>Input Features</label>${featureSelectHtml("logFeats", feats, feats)}</div>
+            <div class="form-group"><label>Regularization C: <span id="logCVal">1.0</span></label><input type="range" id="logC" min="0.05" max="10" step="0.05" value="1" oninput="document.getElementById('logCVal').textContent=Number(this.value).toFixed(2)" /></div>
+            <div class="form-group"><label>Test Split: <span id="logSplitVal">0.20</span></label><input type="range" id="logSplit" min="0.1" max="0.4" step="0.05" value="0.2" oninput="document.getElementById('logSplitVal').textContent=Number(this.value).toFixed(2)" /></div>
+            <button class="btn-primary" onclick="runLogistic()">Train Logistic Classifier</button>
+          </div>
+          <div id="logOut"></div>
+        </div>
+      `;
+      syncLogClasses();
+      if (state.logResult) paintLogistic(0.5);
+    }
+
+    function syncLogClasses() {
+      const t = document.getElementById("logTarget").value;
+      const cls = state.inspect.col_options[t]?.classes || [];
+      document.getElementById("logPosClass").innerHTML = cls.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      const feats = state.inspect.columns.filter(c => c !== t);
+      document.getElementById("logFeats").innerHTML = feats.map(c => `<option value="${escapeHtml(c)}" selected>${escapeHtml(c)}</option>`).join("");
+    }
+
+    async function runLogistic() {
+      const out = document.getElementById("logOut");
+      try {
+        state.logResult = await apiPost("/api/logistic", {
+          ...activePayload(),
+          features: getMultiSelected("logFeats"),
+          target: document.getElementById("logTarget").value,
+          positive_class: document.getElementById("logPosClass").value,
+          test_size: Number(document.getElementById("logSplit").value),
+          c_reg: Number(document.getElementById("logC").value),
+          threshold: 0.5
+        });
+        paintLogistic(0.5);
+      } catch (err) {
+        out.innerHTML = `<div class="alert-err">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function paintLogistic(threshold) {
+      const r = state.logResult;
+      const out = document.getElementById("logOut");
+      out.innerHTML = `
+        <div class="panel">
+          <label style="font-size:0.86rem; font-weight:600; color:#F8FAFC;">Classification Decision Threshold: <span id="thrVal" style="color:#38BDF8;">${threshold.toFixed(2)}</span></label>
+          <input type="range" id="logThr" min="0.05" max="0.95" step="0.05" value="${threshold}" oninput="updateLogisticThreshold(Number(this.value))" />
+        </div>
+        <div id="logMetricsWrap"></div>
+        <div class="grid-equal-2">
+          <div class="chart-box" id="logCmChart"></div>
+          <div class="chart-box" id="logSigChart"></div>
+        </div>
+        <div class="section-title">Predicted Probabilities (Test Set)</div>
+        ${renderTable(r.predictions, 25)}
+      `;
+      updateLogisticThreshold(threshold);
+    }
+
+    function updateLogisticThreshold(thr) {
+      document.getElementById("thrVal").textContent = thr.toFixed(2);
+      const r = state.logResult;
+      let tp=0, fp=0, tn=0, fn=0;
+      for (let i = 0; i < r.y_test.length; i++) {
+        const actual = r.y_test[i];
+        const pred = r.y_prob[i] >= thr ? 1 : 0;
+        if (actual === 1 && pred === 1) tp++;
+        else if (actual === 0 && pred === 1) fp++;
+        else if (actual === 0 && pred === 0) tn++;
+        else fn++;
+      }
+      const acc = (tp + tn) / Math.max(1, r.y_test.length);
+      const prec = tp / Math.max(1, tp + fp);
+      const rec = tp / Math.max(1, tp + fn);
+      const f1 = (prec + rec) > 0 ? (2 * prec * rec) / (prec + rec) : 0;
+
+      document.getElementById("logMetricsWrap").innerHTML = renderMetrics([
+        { label: "Accuracy", value: acc.toFixed(4) },
+        { label: "Precision", value: prec.toFixed(4) },
+        { label: "Recall", value: rec.toFixed(4) },
+        { label: "F1-Score", value: f1.toFixed(4) },
+        { label: "ROC-AUC", value: r.metrics["ROC-AUC"] !== null ? Number(r.metrics["ROC-AUC"]).toFixed(4) : "N/A" }
+      ]);
+
+      Plotly.newPlot("logCmChart", [{
+        z: [[tn, fp], [fn, tp]], x: r.class_names, y: r.class_names, type: "heatmap",
+        colorscale: "Blues", texttemplate: "%{z}"
+      }], darkLayout("Confusion Matrix", { height: 370, xaxis: { title: "Predicted" }, yaxis: { title: "Actual", autorange: "reversed" } }));
+
+      const zGrid = [], sigGrid = [];
+      for (let z = -8; z <= 8.01; z += 0.1) { zGrid.push(z); sigGrid.push(1 / (1 + Math.exp(-z))); }
+      const zClip = r.z_scores.map(z => Math.max(-8, Math.min(8, z)));
+      const ptColors = r.y_prob.map(p => p >= thr ? "#34D399" : "#FBBF24");
+
+      Plotly.newPlot("logSigChart", [
+        { x: zGrid, y: sigGrid, mode: "lines", name: "Sigmoid σ(z)", line: { color: "#38BDF8", width: 3 } },
+        { x: zClip, y: r.y_prob, mode: "markers", name: "Test Samples", marker: { color: ptColors, size: 7, opacity: 0.85 } }
+      ], darkLayout("Sigmoid Function & Decision Threshold", {
+        height: 370, xaxis: { title: "z = wᵀx + b" }, yaxis: { title: "P(y=1|x)", range: [-0.05, 1.05] },
+        shapes: [{ type: "line", x0: -8, x1: 8, y0: thr, y1: thr, line: { color: "#F472B6", dash: "dash", width: 2 } }]
+      }));
+    }
+
+    // Unsupervised Learning
+    function renderClustering(main) {
+      const numCols = state.inspect.summary.numeric_cols;
+      if (numCols.length < 2) {
+        main.innerHTML = `<div class="hero"><h1>Module D: Unsupervised Learning</h1></div><div class="alert-err">Requires at least 2 numeric features.</div>`;
+        return;
+      }
+      const defFeats = numCols.slice(0, Math.min(4, numCols.length));
+      main.innerHTML = `
+        <div class="hero">
+          <h1>Module D: Unsupervised Learning</h1>
+          <p>Discover natural clusters with K-Means and Hierarchical Clustering, Elbow Method, Dendrograms, and Silhouette Score.</p>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="form-group"><label>Clustering Algorithm</label><select id="clAlgo" onchange="syncClControls()"><option>K-Means Clustering</option><option>Hierarchical Clustering</option></select></div>
+            <div class="form-group"><label>Numeric Features</label>${featureSelectHtml("clFeats", numCols, defFeats)}</div>
+            <div class="form-group"><label>Number of Clusters (k): <span id="clKVal">3</span></label><input type="range" id="clK" min="2" max="10" value="3" oninput="document.getElementById('clKVal').textContent=this.value" /></div>
+            <div class="form-group" id="clLinkWrap" style="display:none;"><label>Linkage Criterion</label><select id="clLink"><option>ward</option><option>complete</option><option>average</option><option>single</option></select></div>
+            <label class="check-row"><input type="checkbox" id="clStd" checked /> Standardize Features</label>
+            <button class="btn-primary" onclick="runClustering()">Run Clustering</button>
+          </div>
+          <div>
+            <div id="clConcept"></div>
+            <div id="clOut"></div>
+          </div>
+        </div>
+      `;
+      syncClControls();
+      if (state.clustResult) paintClustering();
+    }
+
+    function syncClControls() {
+      const algo = document.getElementById("clAlgo").value;
+      document.getElementById("clLinkWrap").style.display = algo === "Hierarchical Clustering" ? "block" : "none";
+      const c = document.getElementById("clConcept");
+      c.innerHTML = renderConceptBlock(algo);
+      renderLatexIn(c);
+    }
+
+    async function runClustering() {
+      const out = document.getElementById("clOut");
+      try {
+        state.clustResult = await apiPost("/api/clustering", {
+          ...activePayload(),
+          features: getMultiSelected("clFeats"),
+          algorithm: document.getElementById("clAlgo").value,
+          n_clusters: Number(document.getElementById("clK").value),
+          linkage_method: document.getElementById("clLink").value,
+          standardize: document.getElementById("clStd").checked
+        });
+        paintClustering();
+      } catch (err) {
+        out.innerHTML = `<div class="alert-err">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function paintClustering() {
+      const r = state.clustResult;
+      const m = r.metrics;
+      const cards = [
+        { label: "Silhouette Score", value: Number(m["Silhouette Score"]).toFixed(4), sub: "-1 to +1 (higher better)" },
+        { label: "Calinski-Harabasz", value: Number(m["Calinski-Harabasz"]).toFixed(2), sub: "Cluster separation" },
+        { label: "Davies-Bouldin", value: Number(m["Davies-Bouldin"]).toFixed(4), sub: "Lower is better" }
+      ];
+      if (m["Inertia"] !== null) cards.push({ label: "K-Means Inertia", value: Number(m["Inertia"]).toFixed(2), sub: "Within-cluster SSE" });
+
+      document.getElementById("clOut").innerHTML = `
+        ${renderMetrics(cards)}
+        <div class="chart-box" id="clScatterChart"></div>
+        <div class="chart-box" id="clElbowChart"></div>
+        ${r.dendrogram ? `<div class="chart-box" id="clDendroChart"></div>` : ""}
+        <div class="section-title">Mean Feature Profiles per Cluster</div>
+        ${renderTable(r.profiles, 20)}
+      `;
+
+      const byCluster = {};
+      r.labels.forEach((lbl, i) => {
+        if (!byCluster[lbl]) byCluster[lbl] = { x: [], y: [] };
+        byCluster[lbl].x.push(r.x[i]);
+        byCluster[lbl].y.push(r.y[i]);
+      });
+      const traces = Object.entries(byCluster).map(([lbl, pts], idx) => ({
+        x: pts.x, y: pts.y, mode: "markers", name: `Cluster ${lbl}`,
+        marker: { color: COLORS[idx % COLORS.length], size: 8, opacity: 0.85 }
+      }));
+      if (r.centroids_x) {
+        traces.push({
+          x: r.centroids_x, y: r.centroids_y, mode: "markers", name: "Centroids",
+          marker: { symbol: "x", size: 14, color: "#FFFFFF", line: { width: 2, color: "#F472B6" } }
+        });
+      }
+      Plotly.newPlot("clScatterChart", traces, darkLayout(`${r.algorithm} 2D Projection`, { height: 420, xaxis: { title: r.x_label }, yaxis: { title: r.y_label } }));
+
+      Plotly.newPlot("clElbowChart", [
+        { x: r.elbow.k_values, y: r.elbow.inertias, mode: "lines+markers", name: "Inertia (WCSS)", line: { color: "#38BDF8", width: 3 } },
+        { x: r.elbow.k_values, y: r.elbow.silhouettes, mode: "lines+markers", name: "Silhouette Score", yaxis: "y2", line: { color: "#34D399", width: 3, dash: "dot" } }
+      ], darkLayout("Elbow Method & Silhouette Score by k", {
+        height: 400,
+        xaxis: { title: "Number of Clusters (k)", dtick: 1 },
+        yaxis: { title: "Inertia (WCSS)" },
+        yaxis2: { title: "Silhouette Score", overlaying: "y", side: "right", range: [-0.1, 1.0], gridcolor: "transparent" }
+      }));
+
+      if (r.dendrogram) {
+        const dTraces = r.dendrogram.icoord.map((xs, idx) => ({
+          x: xs, y: r.dendrogram.dcoord[idx], mode: "lines", showlegend: false,
+          line: { color: COLORS[idx % COLORS.length], width: 2 }
+        }));
+        Plotly.newPlot("clDendroChart", dTraces, darkLayout("Hierarchical Clustering Dendrogram (Truncated)", {
+          height: 390, xaxis: { title: "Cluster Leaves", showticklabels: false }, yaxis: { title: "Linkage Distance" }
+        }));
+      }
+    }
+
+    // PCA Visualization
+    function renderPCA(main) {
+      const numCols = state.inspect.summary.numeric_cols;
+      if (numCols.length < 2) {
+        main.innerHTML = `<div class="hero"><h1>PCA Visualization</h1></div><div class="alert-err">Requires at least 2 numeric features.</div>`;
+        return;
+      }
+      const defColor = state.inspect.default_target || "";
+      const colorOpts = state.inspect.columns.filter(c => !numCols.includes(c) || c === defColor);
+      main.innerHTML = `
+        <div class="hero">
+          <h1>PCA Visualization</h1>
+          <p>Project high-dimensional features onto orthogonal Principal Components and inspect explained variance ratios.</p>
+        </div>
+        ${renderConceptBlock("Principal Component Analysis (PCA)")}
+        <div class="grid-2">
+          <div class="panel">
+            <div class="form-group"><label>Numeric Features</label>${featureSelectHtml("pcaFeats", numCols, numCols)}</div>
+            <div class="form-group"><label>Principal Components: <span id="pcaNVal">${Math.min(3, numCols.length)}</span></label><input type="range" id="pcaN" min="2" max="${Math.min(10, numCols.length)}" value="${Math.min(3, numCols.length)}" oninput="document.getElementById('pcaNVal').textContent=this.value" /></div>
+            <label class="check-row"><input type="checkbox" id="pcaStd" checked /> Standardize before PCA</label>
+            <div class="form-group"><label>Color Projection By</label><select id="pcaColor"><option value="">None</option>${colorOpts.map(c => `<option value="${escapeHtml(c)}" ${c===defColor?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select></div>
+            <button class="btn-primary" onclick="runPCA()">Compute PCA Projection</button>
+          </div>
+          <div id="pcaOut"></div>
+        </div>
+      `;
+      if (state.pcaResult) paintPCA();
+    }
+
+    async function runPCA() {
+      const out = document.getElementById("pcaOut");
+      try {
+        state.pcaResult = await apiPost("/api/pca", {
+          ...activePayload(),
+          features: getMultiSelected("pcaFeats"),
+          n_components: Number(document.getElementById("pcaN").value),
+          standardize: document.getElementById("pcaStd").checked,
+          color_col: document.getElementById("pcaColor").value || null
+        });
+        paintPCA();
+      } catch (err) {
+        out.innerHTML = `<div class="alert-err">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function paintPCA() {
+      const r = state.pcaResult;
+      const exp = r.explained_ratio_selected;
+      document.getElementById("pcaOut").innerHTML = `
+        ${renderMetrics([
+          { label: "PC1 Variance", value: `${(exp[0]*100).toFixed(2)}%` },
+          { label: "PC2 Variance", value: `${(exp[1]*100).toFixed(2)}%` },
+          { label: `Cumulative (${exp.length} PCs)`, value: `${(r.cumulative_variance*100).toFixed(2)}%` }
+        ])}
+        <div class="chart-box" id="pca2dChart"></div>
+        ${r.pc_cols.length >= 3 ? `<div class="chart-box" id="pca3dChart" style="min-height:460px;"></div>` : ""}
+        <div class="chart-box" id="pcaVarChart"></div>
+        <div class="section-title">Feature Loadings</div>
+        ${renderTable(r.loadings, 50)}
+      `;
+
+      const groups = {};
+      const cCol = r.color_col;
+      r.pc_records.forEach(row => {
+        const key = cCol && row[cCol] !== undefined ? String(row[cCol]) : "Samples";
+        if (!groups[key]) groups[key] = { x: [], y: [], z: [] };
+        groups[key].x.push(row.PC1);
+        groups[key].y.push(row.PC2);
+        if (row.PC3 !== undefined) groups[key].z.push(row.PC3);
+      });
+
+      const traces2d = Object.entries(groups).map(([k, g], idx) => ({
+        x: g.x, y: g.y, mode: "markers", name: k, marker: { color: COLORS[idx % COLORS.length], size: 8, opacity: 0.85 }
+      }));
+      Plotly.newPlot("pca2dChart", traces2d, darkLayout("2D PCA Projection (PC1 vs PC2)", { height: 420, xaxis: { title: "PC1" }, yaxis: { title: "PC2" } }));
+
+      if (r.pc_cols.length >= 3) {
+        const traces3d = Object.entries(groups).map(([k, g], idx) => ({
+          x: g.x, y: g.y, z: g.z, type: "scatter3d", mode: "markers", name: k, marker: { color: COLORS[idx % COLORS.length], size: 4, opacity: 0.85 }
+        }));
+        Plotly.newPlot("pca3dChart", traces3d, darkLayout("3D PCA Projection (PC1 vs PC2 vs PC3)", { height: 460 }));
+      }
+
+      const full = r.explained_ratio_full;
+      const comps = full.map((_, i) => `PC${i + 1}`);
+      let cum = 0;
+      const cumArr = full.map(v => { cum += v * 100; return cum; });
+      Plotly.newPlot("pcaVarChart", [
+        { x: comps, y: full.map(v => v * 100), type: "bar", name: "Individual (%)", marker: { color: "#38BDF8" } },
+        { x: comps, y: cumArr, mode: "lines+markers", name: "Cumulative (%)", line: { color: "#34D399", width: 3 } }
+      ], darkLayout("PCA Explained Variance Ratio", { height: 390, xaxis: { title: "Component" }, yaxis: { title: "Variance (%)", range: [0, 105] } }));
+    }
+
+    // Model Evaluation
+    function renderEvaluation(main) {
+      const numCols = state.inspect.summary.numeric_cols;
+      const clsTargets = state.inspect.schema.filter(s => s.inferred_task === "Classification").map(s => s.column);
+      const t = state.evalTask;
+      const validTargets = t === "Classification" ? clsTargets : numCols;
+      const defT = validTargets.includes(state.inspect.default_target) ? state.inspect.default_target : (validTargets[0] || "");
+      const feats = t === "Clustering" ? numCols : state.inspect.columns.filter(c => c !== defT);
+
+      main.innerHTML = `
+        <div class="hero">
+          <h1>Model Evaluation &amp; Comparison</h1>
+          <p>Benchmark multiple algorithms fairly on the exact same split using strictly task-appropriate metrics.</p>
+        </div>
+        <div class="alert-info"><strong>Metric Isolation Guarantee:</strong> Classification, Regression, and Clustering models are evaluated separately with their own valid metrics.</div>
+        <div class="panel">
+          <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+            ${["Classification", "Regression", "Clustering"].map(tk =>
+              `<button class="btn-secondary ${t===tk?"active":""}" onclick="state.evalTask='${tk}'; renderPage();">${tk}</button>`
+            ).join("")}
+          </div>
+          ${t !== "Clustering" && !validTargets.length
+            ? `<div class="alert-err">No suitable target columns detected for ${t} in this dataset.</div>`
+            : `<div class="grid-3">
+                ${t !== "Clustering" ? `<div class="form-group"><label>Target Variable</label><select id="evTarget">${validTargets.map(c => `<option value="${escapeHtml(c)}" ${c===defT?"selected":""}>${escapeHtml(c)}</option>`).join("")}</select></div>` : ""}
+                <div class="form-group"><label>Features</label>${featureSelectHtml("evFeats", feats, feats)}</div>
+                <div>
+                  ${t !== "Clustering" ? `
+                    <div class="form-group"><label>Test Split: <span id="evSplitVal">0.20</span></label><input type="range" id="evSplit" min="0.1" max="0.4" step="0.05" value="0.2" oninput="document.getElementById('evSplitVal').textContent=Number(this.value).toFixed(2)" /></div>
+                    <div class="form-group"><label>KNN k: <span id="evKVal">5</span></label><input type="range" id="evK" min="1" max="20" value="5" oninput="document.getElementById('evKVal').textContent=this.value" /></div>
+                    <div class="form-group"><label>Tree Depth: <span id="evDVal">5</span></label><input type="range" id="evD" min="1" max="15" value="5" oninput="document.getElementById('evDVal').textContent=this.value" /></div>
+                  ` : `<div class="form-group"><label>Number of Clusters (k): <span id="evCKVal">3</span></label><input type="range" id="evCK" min="2" max="10" value="3" oninput="document.getElementById('evCKVal').textContent=this.value" /></div>`}
+                  <button class="btn-primary" onclick="runEvaluation()">Run ${t} Benchmark</button>
+                </div>
+              </div>`}
+        </div>
+        <div id="evalOut"></div>
+      `;
+      if (state.evalResult && state.evalResult.task === t) paintEvaluation();
+    }
+
+    async function runEvaluation() {
+      const out = document.getElementById("evalOut");
+      const t = state.evalTask;
+      try {
+        state.evalResult = await apiPost("/api/evaluate", {
+          ...activePayload(),
+          task_type: t,
+          features: getMultiSelected("evFeats"),
+          target: t !== "Clustering" ? document.getElementById("evTarget").value : null,
+          test_size: t !== "Clustering" ? Number(document.getElementById("evSplit").value) : 0.2,
+          knn_k: t !== "Clustering" ? Number(document.getElementById("evK").value) : 5,
+          max_depth: t !== "Clustering" ? Number(document.getElementById("evD").value) : 5,
+          n_clusters: t === "Clustering" ? Number(document.getElementById("evCK").value) : 3
+        });
+        paintEvaluation();
+      } catch (err) {
+        out.innerHTML = `<div class="alert-err">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function paintEvaluation() {
+      const r = state.evalResult;
+      const metricCols = Object.keys(r.results[0]).filter(k => k !== "Model");
+      document.getElementById("evalOut").innerHTML = `
+        <div class="alert-ok">Top Performing Model for <strong>${r.task}</strong>: <strong>${escapeHtml(r.best_model)}</strong></div>
+        ${renderTable(r.results, 20)}
+        <div class="panel" style="margin-top:1rem;">
+          <label style="font-size:0.8rem; color:#94A3B8;">Chart Metric</label>
+          <select id="evMetricSel" onchange="paintEvalBar()" style="max-width:260px; margin-top:0.3rem;">${metricCols.map(m => `<option>${escapeHtml(m)}</option>`).join("")}</select>
+        </div>
+        <div class="chart-box" id="evBarChart"></div>
+      `;
+      paintEvalBar();
+    }
+
+    function paintEvalBar() {
+      const r = state.evalResult;
+      const m = document.getElementById("evMetricSel").value;
+      Plotly.newPlot("evBarChart", [{
+        x: r.results.map(row => row.Model),
+        y: r.results.map(row => row[m]),
+        type: "bar",
+        text: r.results.map(row => row[m]),
+        textposition: "auto",
+        marker: { color: COLORS }
+      }], darkLayout(`${r.task} Comparison — ${m}`, { height: 400 }));
+    }
+
+    // ML Concepts & About
+    function renderConceptsPage(main) {
+      const names = Object.keys(state.bootstrap?.concepts || {});
+      main.innerHTML = `
+        <div class="hero">
+          <h1>ML Concepts — Algorithm Encyclopedia</h1>
+          <p>Theoretical reference covering definitions, intuition, mathematical formulas, real-world applications, and trade-offs.</p>
+        </div>
+        ${names.map((n, i) => renderConceptBlock(n, i === 0)).join("")}
+      `;
+    }
+
+    function renderAbout(main) {
+      main.innerHTML = `
+        <div class="hero">
+          <h1>About the Project &amp; Academic Viva Guide</h1>
+          <p>FastAPI + Scikit-learn + Plotly.js architecture, leakage prevention, and structured viva walkthrough.</p>
+        </div>
+        <div class="panel" style="line-height:1.65; color:#CBD5E1; font-size:0.92rem;">
+          <h3 style="margin-top:0; color:#F8FAFC;">1. Architecture (Vercel-Ready FastAPI + Modular ML)</h3>
+          <ul>
+            <li><code>app.py</code>: FastAPI entrypoint exporting top-level <code>app</code> for Vercel serverless deployment and local Uvicorn execution.</li>
+            <li><code>modules/*.py</code>: Independent Scikit-learn engines for Preprocessing, Supervised Learning, Regression, Logistic Regression, Clustering, PCA, and Evaluation.</li>
+            <li><code>templates/index.html</code>: Dark-themed interactive UI powered by Plotly.js and KaTeX.</li>
+          </ul>
+          <h3 style="color:#F8FAFC;">2. Data Leakage Prevention</h3>
+          <p>All supervised models fit imputation, encoding, and scaling inside a Scikit-learn <code>Pipeline</code> strictly on <code>X_train</code> before transforming <code>X_test</code>.</p>
+          <h3 style="color:#F8FAFC;">3. 5-Minute Viva Walkthrough</h3>
+          <ol>
+            <li><strong>Dataset Explorer &amp; Preprocessing:</strong> Load <em>Customer Churn Sample</em>, inspect missingness/duplicates, and demonstrate before/after cleaning + One-Hot Encoding.</li>
+            <li><strong>Regression Analysis:</strong> Load <em>Diabetes</em>, fit Linear Regression, explain R², RMSE, and residual randomness.</li>
+            <li><strong>Logistic Regression:</strong> Load <em>Breast Cancer</em> and drag the threshold slider from <code>0.50</code> to <code>0.30</code> to demonstrate Precision–Recall trade-offs live on the Sigmoid curve.</li>
+            <li><strong>Unsupervised &amp; PCA:</strong> Load <em>Iris</em>, show Elbow bend at <code>k = 3</code> + Dendrogram, then open <em>PCA Visualization</em> for 2D/3D variance separation.</li>
+            <li><strong>Model Evaluation:</strong> Benchmark Classification or Regression models side by side with task-isolated metrics.</li>
+          </ol>
+        </div>
+      `;
+    }
+
+    // Boot
+    (async function init() {
+      buildNav();
+      const res = await fetch("/api/bootstrap");
+      state.bootstrap = await res.json();
+      const sel = document.getElementById("datasetSelect");
+      sel.innerHTML = Object.keys(state.bootstrap.datasets).map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
+      await refreshActiveDataset();
+    })();
+  </script>
+</body>
+</html>

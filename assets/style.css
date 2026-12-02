@@ -1,0 +1,126 @@
+/* ML Lab – Dark Minimal Executive Theme */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+code, pre {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.block-container {
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+    max-width: 1320px;
+}
+
+/* Sidebar styling */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #0B1120 0%, #0F172A 100%);
+    border-right: 1px solid #1E293B;
+}
+
+/* Header banner */
+.ml-hero {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(129, 140, 248, 0.08) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 14px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.ml-hero h1 {
+    margin: 0 0 0.35rem 0;
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #F8FAFC;
+}
+
+.ml-hero p {
+    margin: 0;
+    color: #94A3B8;
+    font-size: 0.96rem;
+    line-height: 1.5;
+}
+
+/* Metric cards */
+.metric-card {
+    background: #111827;
+    border: 1px solid #1E293B;
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.metric-card:hover {
+    border-color: #38BDF8;
+    transform: translateY(-1px);
+}
+
+.metric-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94A3B8;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+}
+
+.metric-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.2;
+}
+
+.metric-sub {
+    font-size: 0.8rem;
+    color: #38BDF8;
+    margin-top: 0.25rem;
+}
+
+/* Concept / Info cards */
+.concept-card {
+    background: #0F172A;
+    border: 1px solid #1E293B;
+    border-left: 3px solid #38BDF8;
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.9rem;
+}
+
+.concept-card h4 {
+    margin: 0 0 0.45rem 0;
+    color: #F8FAFC;
+    font-size: 1.02rem;
+}
+
+.concept-card p, .concept-card li {
+    color: #CBD5E1;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.15);
+    color: #38BDF8;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    margin-right: 0.4rem;
+}
+
+/* Section dividers */
+.section-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #E2E8F0;
+    margin: 1.1rem 0 0.6rem 0;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid #1E293B;
+}
